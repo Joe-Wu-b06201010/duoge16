@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>奪格十六</title>
+<meta name="description" content="暗選數字搶格子，2 到 4 人線上對戰，點開連結就能玩。">
+<meta property="og:title" content="奪格十六"><meta property="og:description" content="暗選數字搶格子，2 到 4 人線上對戰，點開連結就能玩。">
+<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M16 1L31 16L16 31L1 16Z' fill='%23ffd9b0'/%3E%3Ccircle cx='16' cy='16' r='7' fill='%23d63a22'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@500;900&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0d4a52;--deep:#083a41;--ink:#fff6ea;--board:#ffd9b0;--dark:#23211f;--hot:#ffe14d;--p0:#d63a22;--p1:#2b3a9b;--p2:#a86a00;--p3:#7b2d7d;--n:#77716a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 16px/1.5 "Noto Sans TC","PingFang TC",sans-serif;overflow-x:clip}
+button,select{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.w{max-width:1000px;margin:auto;padding:0 14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{display:flex;align-items:center;gap:8px;padding-top:10px!important}
+h1{font-size:24px;font-weight:900;line-height:1.05;margin:0;flex:1}
+#ps{display:flex;gap:6px;margin:8px 0 0}
+.p{flex:1;border-radius:10px;padding:5px 8px;font-size:13px;line-height:1.35;color:#fff}
+.p b{font-size:20px;font-weight:900;display:block}
+.p small{font-size:13px;display:block;overflow-wrap:anywhere}
+main{display:grid;grid-template-columns:minmax(0,1fr)}
+#bd{display:block;width:100%;max-width:520px;margin:auto}
+#bd text{font-family:inherit;font-weight:900;text-anchor:middle;dominant-baseline:central}
+.go{cursor:pointer}.go circle.s{stroke:var(--p0);stroke-width:3;stroke-dasharray:5 4}
+.go:hover circle.s,.go:focus-visible circle.s{fill:var(--hot)}
+@media(min-width:800px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:center}}
+
+#msg{font-weight:900;font-size:17px;margin:0 0 6px;min-height:26px}
+#bt{background:var(--deep);border-radius:12px;padding:8px 12px;font-size:14px;min-height:58px}
+.st{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.st+.st{margin-top:6px}
+.c{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 7px;border-radius:17px;font-weight:900;color:#fff;font-size:16px}
+.c.win{box-shadow:0 0 0 3px var(--hot)}
+#rk{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px;margin:12px 0 10px}
+#rk button{height:48px;border:0;border-radius:24px;background:var(--me);color:#fff;font-weight:900;font-size:20px}
+#rk button.on{background:var(--hot);color:var(--dark)}
+#rk button.x{background:none;border:2px dashed #ffffff55;color:#ffffff88}
+#rk button:disabled{cursor:default}#rk.off button:not(.x){opacity:.55}
+#ok{width:100%;height:50px;border:0;border-radius:12px;background:var(--hot);color:var(--dark);font-weight:900;font-size:18px}
+#ok:disabled{background:var(--deep);color:#ffffff99}
+#end{background:var(--board);color:var(--dark);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+#end table{width:100%;border-collapse:collapse;font-size:15px}#end td,#end th{padding:3px 4px;text-align:center}#end th:first-child,#end td:first-child{text-align:left}
+#cp{width:100%;height:44px;border:0;border-radius:10px;background:var(--bg);color:var(--ink);font-weight:900;margin-top:8px}#rec{width:100%;height:120px;font-size:16px;margin-top:8px}
+#end tr:last-child{font-weight:900;font-size:18px;border-top:2px solid}
+.as{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}.as input{width:22px;height:22px;accent-color:var(--hot)}
+details{border-top:1px solid #ffffff33;margin-bottom:30px}summary{min-height:44px;padding:10px 0;font-weight:900;cursor:pointer}
+details ul{margin:0 0 10px;padding-left:20px}details li{margin-bottom:5px}
+
+[hidden]{display:none!important}
+header button,.b{min-height:44px;border:0;border-radius:10px;background:var(--deep);padding:0 14px;font-size:16px}
+.nm{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card{max-width:520px;margin:18px auto;display:grid;gap:12px}
+.card h2{font-size:32px;line-height:1.1;margin:6px 0 0;font-weight:900}.card p{margin:0}
+.card label{display:grid;gap:4px;font-size:15px}.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.card input,.card select{width:100%;height:48px;border:0;border-radius:10px;background:#fff6ea;color:var(--dark);padding:0 12px;font:inherit}
+#ls .free{background:none;border:2px dashed #ffffff66;color:#ffffffcc}.big:disabled{background:var(--deep)!important;color:#ffffff99!important}.big{height:54px;border:0;border-radius:12px;background:var(--hot);color:var(--dark);font-weight:900;font-size:18px}
+.card hr{width:100%;border:0;border-top:1px solid #ffffff33;margin:6px 0}
+#ls{list-style:none;margin:0;padding:0;display:grid;gap:8px}#ls li{border-radius:12px;padding:12px 14px;font-weight:900;color:#fff}
+#sub{display:grid;gap:6px;margin-top:8px}#sub button{min-height:44px;border:0;border-radius:10px;background:var(--board);color:var(--dark);font-weight:900}
+#end button{width:100%;height:46px;border:0;border-radius:10px;background:var(--bg);color:var(--ink);font-weight:900;margin-top:8px}#end #again{background:var(--dark)}
+#hero,.hero{display:block;width:100%;max-height:250px}
+</style></head><body>
+<header class="w"><h1>奪格十六</h1><button id="out" hidden>離開</button></header>
+<section id="home" class="w"><div class="card"><svg id="hero" viewBox="0 0 360 200" aria-hidden="true"><path d="M180 4L356 100L180 196L4 100Z" fill="var(--board)"/><g stroke-width="8"><path d="M104 100L142 64L180 100" stroke="#d63a22" fill="none"/><path d="M218 136L256 100" stroke="#2b3a9b"/></g><g font-family="inherit" font-weight="900" font-size="22" fill="#fff" text-anchor="middle"><circle cx="104" cy="100" r="25" fill="#d63a22"/><circle cx="142" cy="60" r="25" fill="#d63a22"/><circle cx="180" cy="100" r="25" fill="#d63a22"/><circle cx="256" cy="100" r="25" fill="#2b3a9b"/><circle cx="218" cy="140" r="25" fill="#2b3a9b"/><circle cx="142" cy="140" r="25" fill="#a86a00"/><circle cx="218" cy="60" r="23" fill="#ffe14d" stroke="#23211f" stroke-width="4"/><text x="104" y="108">7</text><text x="142" y="68">9</text><text x="180" y="108">1</text><text x="256" y="108">10</text><text x="218" y="148">4</text><text x="142" y="148">6</text></g><path d="M212 75V44L231 52L212 60" fill="#d63a22" stroke="#23211f" stroke-width="3" stroke-linejoin="round"/></svg><h2>暗選數字，搶下格子</h2>
+<label>你的名字<input id="name" maxlength="8" autocomplete="nickname" placeholder="朋友會看到"></label>
+<button id="create" class="big">開房間，邀朋友玩</button><hr>
+<div class="row"><label>人數<select id="sn"><option value="2">2 人</option><option value="3">3 人</option><option value="4">4 人</option></select></label><label>電腦強度<select id="sl"><option value="0">輕鬆</option><option value="1" selected>認真</option><option value="2">最強（限 2 人）</option></select></label></div>
+<button id="solo" class="b">自己跟電腦玩</button><button id="resume" class="b" hidden>繼續上次的單人局</button></div></section>
+<section id="join" class="w" hidden><div class="card"><svg class="hero" viewBox="0 0 360 200" aria-hidden="true"><path d="M180 4L356 100L180 196L4 100Z" fill="var(--board)"/><g stroke-width="8"><path d="M104 100L142 64L180 100" stroke="#d63a22" fill="none"/><path d="M218 136L256 100" stroke="#2b3a9b"/></g><g font-family="inherit" font-weight="900" font-size="22" fill="#fff" text-anchor="middle"><circle cx="104" cy="100" r="25" fill="#d63a22"/><circle cx="142" cy="60" r="25" fill="#d63a22"/><circle cx="180" cy="100" r="25" fill="#d63a22"/><circle cx="256" cy="100" r="25" fill="#2b3a9b"/><circle cx="218" cy="140" r="25" fill="#2b3a9b"/><circle cx="142" cy="140" r="25" fill="#a86a00"/><circle cx="218" cy="60" r="23" fill="#ffe14d" stroke="#23211f" stroke-width="4"/><text x="104" y="108">7</text><text x="142" y="68">9</text><text x="180" y="108">1</text><text x="256" y="108">10</text><text x="218" y="148">4</text><text x="142" y="148">6</text></g><path d="M212 75V44L231 52L212 60" fill="#d63a22" stroke="#23211f" stroke-width="3" stroke-linejoin="round"/></svg><h2>朋友邀你玩一局</h2>
+<label>你的名字<input id="name2" maxlength="8" autocomplete="nickname" placeholder="朋友會看到"></label><button id="join1" class="big">加入</button></div></section>
+<section id="wait" class="w" hidden><div class="card"><h2>找房間</h2><p id="wmsg" aria-live="polite">連線中…</p></div></section>
+<section id="lobby" class="w" hidden><div class="card"><h2>房間</h2><p id="lmsg" aria-live="polite"></p>
+<div id="inv" class="card" style="margin:0"><label>邀請連結<input id="url" readonly></label><div class="row"><button id="copy" class="b">複製連結</button><button id="share" class="b">分享</button></div></div>
+<ul id="ls"></ul><div id="hc" class="card" style="margin:0"><div class="row"><label>加入電腦<select id="n"><option value="0">不要</option><option value="1">1 位</option><option value="2">2 位</option><option value="3">3 位</option></select></label><label id="lw">電腦強度<select id="l"><option value="0">輕鬆</option><option value="1" selected>認真</option><option value="2">最強（限 2 人）</option></select></label></div><button id="go" class="big">開始</button><p>你是房主，遊戲中請讓這個頁面開著。</p></div></div></section>
+<section id="game" hidden><div class="w"><div id="ps"></div></div>
+<main class="w"><svg id="bd" viewBox="0 0 400 400" role="group" aria-label="棋盤"></svg>
+<section><p id="msg" aria-live="polite"></p><div id="end" hidden></div><div id="bt"></div><div id="sub" hidden></div><div id="rk"></div><button id="ok" disabled>出牌</button>
+<label class="as"><input type="checkbox" id="as">記牌輔助：顯示對手剩牌</label></section></main></section>
+<div class="w"><details id="rules"><summary>規則</summary>
+<ul><li>共 16 回合，每回合爭奪插旗的那一格。所有人暗選一枚籌碼，同時亮出，數字最大的放上棋盤。</li>
+<li>輸掉的籌碼也會用掉，不能再出。只有 0 會回到手上。</li>
+<li>贏家決定旗子下一格插哪裡。</li>
+<li><b>以小勝大：</b>1 和 10 同時出現時，1 最大。</li>
+<li><b>★：</b>先看別人亮出的數字，再從手上換一枚出。</li>
+<li><b>平手：</b>同數字的人再各出一枚加賽。</li>
+<li><b>全部出 0：</b>放一枚中立籌碼，由上一回合的贏家繼續選格。</li></ul>
+<p><b>計分</b></p>
+<ul><li>每一橫排由籌碼最多的人拿分，分數寫在右側。枚數相同比數字總和，再相同就沒人得分。</li>
+<li>最大的一群相連籌碼，每枚 1 分。斜向有連線才算相連，同一橫排不算。</li>
+<li>總分相同時，依序比剩餘籌碼數、盤上數字總和。</li></ul>
+<p><b>這版自行補上的判定</b></p>
+<ul><li>加賽也適用 ★ 和以小勝大。加賽全出 0 時放中立籌碼。</li>
+<li>電腦選牌時看不到任何人的選擇。</li>
+<li>第一回合就全出 0 時，隨機一人選下一格。</li>
+<li>相連加分採「最大相連群」計算。</li></ul></details></div>
+<script src="mqtt.min.js"></script><script src="net.js"></script><script src="brain.js"></script><script src="engine.js"></script><script src="game.js"></script>
+</body></html>
