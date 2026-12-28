@@ -62,8 +62,24 @@ header button,.b{min-height:44px;border:0;border-radius:10px;background:var(--de
 #sub{display:grid;gap:6px;margin-top:8px}#sub button{min-height:44px;border:0;border-radius:10px;background:var(--board);color:var(--dark);font-weight:900}
 #end button{width:100%;height:46px;border:0;border-radius:10px;background:var(--bg);color:var(--ink);font-weight:900;margin-top:8px}#end #again{background:var(--dark)}
 #hero,.hero{display:block;width:100%;max-height:250px}
+#hd{position:relative}
+.pop{position:fixed;z-index:20;right:max(8px,calc(50vw - 492px));top:62px;width:min(374px,calc(100vw - 16px));background:var(--board);color:var(--dark);border-radius:16px;padding:12px;box-shadow:0 12px 40px #0009}
+.pop button{min-height:44px;border:0;border-radius:10px;background:#fff6ea;color:var(--dark);font-weight:900}
+#et{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}#et button{font-size:13px;padding:6px 2px}#et i,#th i,.bub i{font-style:normal;display:block;font-size:28px;line-height:1.2}
+#tw p{margin:10px 0 6px;font-weight:900;font-size:15px}#tt{display:flex;gap:7px;margin-bottom:7px}#tt button{flex:1;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;opacity:.55}#tt button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 3px var(--dark)}#th{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}#mu{width:100%;margin-top:10px}
+#chat{top:auto;bottom:8px;display:grid;gap:8px}.ch{display:flex;justify-content:space-between;align-items:center;font-size:18px}.ch button{padding:0 14px}
+#ce{margin:0}#cl{list-style:none;margin:0;padding:0;max-height:38vh;overflow-y:auto;overscroll-behavior:contain}#cl li{padding:4px 0;overflow-wrap:anywhere}#cl b{display:inline-block;background:var(--n);color:#fff;border-radius:8px;padding:0 8px;margin-right:7px;font-size:14px}
+#cf{display:flex;gap:8px}#cf input{flex:1;height:46px;border:0;border-radius:10px;padding:0 12px;font:inherit;background:#fff;color:var(--dark)}#cf button{background:var(--dark);color:#fff;padding:0 16px}
+#cb.hot{background:var(--hot);color:var(--dark);font-weight:900}#eb{font-size:22px;padding:0 10px}
+#fx{position:fixed;inset:0;z-index:30;pointer-events:none;overflow:hidden}
+.bub{position:absolute;max-width:200px;background:#fff;color:var(--dark);border-radius:14px;padding:6px 12px;text-align:center;font-weight:900;font-size:15px;box-shadow:0 4px 14px #0007;overflow-wrap:anywhere;animation:pop .25s}
+.fly{position:absolute;left:0;top:0;font-size:44px;line-height:1.2}.ban{position:absolute;left:0;right:0;top:36%;text-align:center;font-weight:900;font-size:min(13vw,64px);line-height:1.5;background:var(--hot);color:var(--dark);animation:pop .3s}
+@keyframes pop{from{transform:scale(.5);opacity:0}70%{transform:scale(1.08)}}
+#hc .row{grid-template-columns:repeat(auto-fit,minmax(105px,1fr))}
 </style></head><body>
-<header class="w"><h1>奪格十六</h1><button id="out" hidden>離開</button></header>
+<header class="w"><h1>奪格十六</h1><button id="eb" aria-expanded="false" aria-label="表情與嘲諷" hidden>😏</button><button id="cb" aria-expanded="false" hidden>聊天</button><button id="out" hidden>離開</button></header>
+<div id="tray" class="pop" hidden><div id="et"></div><div id="tw"><p>丟東西給</p><div id="tt"></div><div id="th"></div></div><button id="mu">音效：開</button></div>
+<section id="chat" class="pop" aria-label="聊天室" hidden><div class="ch"><b>聊天室</b><button id="cx">關閉</button></div><p id="ce">還沒有訊息，先嗆一句吧。</p><ul id="cl" aria-live="polite"></ul><form id="cf"><input id="ci" maxlength="80" autocomplete="off" enterkeyhint="send" placeholder="說點什麼" aria-label="訊息"><button>送出</button></form></section><div id="fx" aria-hidden="true"></div>
 <section id="home" class="w"><div class="card"><svg id="hero" viewBox="0 0 360 200" aria-hidden="true"><path d="M180 4L356 100L180 196L4 100Z" fill="var(--board)"/><g stroke-width="8"><path d="M104 100L142 64L180 100" stroke="#d63a22" fill="none"/><path d="M218 136L256 100" stroke="#2b3a9b"/></g><g font-family="inherit" font-weight="900" font-size="22" fill="#fff" text-anchor="middle"><circle cx="104" cy="100" r="25" fill="#d63a22"/><circle cx="142" cy="60" r="25" fill="#d63a22"/><circle cx="180" cy="100" r="25" fill="#d63a22"/><circle cx="256" cy="100" r="25" fill="#2b3a9b"/><circle cx="218" cy="140" r="25" fill="#2b3a9b"/><circle cx="142" cy="140" r="25" fill="#a86a00"/><circle cx="218" cy="60" r="23" fill="#ffe14d" stroke="#23211f" stroke-width="4"/><text x="104" y="108">7</text><text x="142" y="68">9</text><text x="180" y="108">1</text><text x="256" y="108">10</text><text x="218" y="148">4</text><text x="142" y="148">6</text></g><path d="M212 75V44L231 52L212 60" fill="#d63a22" stroke="#23211f" stroke-width="3" stroke-linejoin="round"/></svg><h2>暗選數字，搶下格子</h2>
 <label>你的名字<input id="name" maxlength="8" autocomplete="nickname" placeholder="朋友會看到"></label>
 <button id="create" class="big">開房間，邀朋友玩</button><hr>
@@ -74,7 +90,7 @@ header button,.b{min-height:44px;border:0;border-radius:10px;background:var(--de
 <section id="wait" class="w" hidden><div class="card"><h2>找房間</h2><p id="wmsg" aria-live="polite">連線中…</p></div></section>
 <section id="lobby" class="w" hidden><div class="card"><h2>房間</h2><p id="lmsg" aria-live="polite"></p>
 <div id="inv" class="card" style="margin:0"><label>邀請連結<input id="url" readonly></label><div class="row"><button id="copy" class="b">複製連結</button><button id="share" class="b">分享</button></div></div>
-<ul id="ls"></ul><div id="hc" class="card" style="margin:0"><div class="row"><label>加入電腦<select id="n"><option value="0">不要</option><option value="1">1 位</option><option value="2">2 位</option><option value="3">3 位</option></select></label><label id="lw">電腦強度<select id="l"><option value="0">輕鬆</option><option value="1" selected>認真</option><option value="2">最強（限 2 人）</option></select></label></div><button id="go" class="big">開始</button><p>你是房主，遊戲中請讓這個頁面開著。</p></div></div></section>
+<ul id="ls"></ul><div id="hc" class="card" style="margin:0"><div class="row"><label>加入電腦<select id="n"><option value="0">不要</option><option value="1">1 位</option><option value="2">2 位</option><option value="3">3 位</option></select></label><label>出牌限時<select id="li"><option value="0">不限</option><option value="20">20 秒</option><option value="40">40 秒</option><option value="90">90 秒</option></select></label><label id="lw">電腦強度<select id="l"><option value="0">輕鬆</option><option value="1" selected>認真</option><option value="2">最強（限 2 人）</option></select></label></div><button id="go" class="big">開始</button><p>你是房主，遊戲中請讓這個頁面開著。限時到了還沒出牌，會由電腦代出。</p></div></div></section>
 <section id="game" hidden><div class="w"><div id="ps"></div></div>
 <main class="w"><svg id="bd" viewBox="0 0 400 400" role="group" aria-label="棋盤"></svg>
 <section><p id="msg" aria-live="polite"></p><div id="end" hidden></div><div id="bt"></div><div id="sub" hidden></div><div id="rk"></div><button id="ok" disabled>出牌</button>
@@ -96,5 +112,5 @@ header button,.b{min-height:44px;border:0;border-radius:10px;background:var(--de
 <li>電腦選牌時看不到任何人的選擇。</li>
 <li>第一回合就全出 0 時，隨機一人選下一格。</li>
 <li>相連加分採「最大相連群」計算。</li></ul></details></div>
-<script src="mqtt.min.js"></script><script src="net.js"></script><script src="brain.js"></script><script src="engine.js"></script><script src="game.js"></script>
+<script src="mqtt.min.js"></script><script src="net.js"></script><script src="brain.js"></script><script src="engine.js"></script><script src="social.js?v=2"></script><script src="game.js?v=2"></script>
 </body></html>
