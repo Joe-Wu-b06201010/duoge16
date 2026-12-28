@@ -7,7 +7,7 @@ const LS={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return 
 const hex=n=>Array.from(crypto.getRandomValues(new Uint8Array(n)),b=>b.toString(16).padStart(2,'0')).join('');
 const cid=LS.get('dg-cid')||hex(8);LS.set('dg-cid',cid);
 const clean=s=>String(s||'').replace(/\s+/g,' ').trim().slice(0,8);
-const BROKERS=window.BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+const BROKERS=window.BROKERS||['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt','wss://test.mosquitto.org:8081/mqtt'];
 const MS=350;
 let role='',st=null,H=null,net=null,sel=null,sent=null,lastState=0,note='',seen=0;
 // role: 'solo' | 'host' | 'guest'. st: the public state every page draws. H: the host's private side.
