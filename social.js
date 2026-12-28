@@ -31,7 +31,7 @@ function hear(m,quiet){if(!valid(m))return false;const now=Date.now(),r=(rate[m.
   if(m.k==='say'){if(!open){if(!mine){unread++;badge()}if(p>=0)bubble(p,'',text(m.x))}if(!mine)SND.msg()}
   if(m.k==='emo'){SND.emo();if(p>=0)bubble(p,EMO[m.x][0],EMO[m.x][1])}
   if(m.k==='throw'&&Number.isInteger(m.to))fly(p,m.to,m.x);return true}
-function send(o){const now=Date.now();if(now-lastSent<500)return false;lastSent=now;const m={t:'chat',id:id(),cid:X.cid,name:X.name(),...o};hear(m);X.send(m);return true}
+function send(o){const now=Date.now();if(now-lastSent<(o.k==='say'?150:500))return false;lastSent=now;const m={t:'chat',id:id(),cid:X.cid,name:X.name(),...o};hear(m);X.send(m);return true}
 const badge=()=>{$('cb').textContent=unread?`聊天 ${unread>9?'9+':unread}`:'聊天';$('cb').classList.toggle('hot',unread>0)};
 function toggle(v){open=v;$('chat').hidden=!v;$('cb').setAttribute('aria-expanded',v);if(v){unread=0;badge();tray(false);$('cl').scrollTop=1e6}}
 function tray(v){$('tray').hidden=!v;$('eb').setAttribute('aria-expanded',v);if(v){if(open)toggle(false);targets()}}
