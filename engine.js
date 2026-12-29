@@ -15,7 +15,7 @@ function score(G){
   const seen=Array(16).fill(false);
   for(let i=0;i<16;i++)if(!seen[i]&&G.own[i]>=0){const p=G.own[i],q=[i];seen[i]=true;for(let k=0;k<q.length;k++)for(const j of NB[q[k]])if(!seen[j]&&G.own[j]===p){seen[j]=true;q.push(j)}if(q.length>grp[p])grp[p]=q.length}
   return{rows,grp,rw,tot:rows.map((x,p)=>x+grp[p])}}
-function champs(G){const t=score(G).tot,k=t.map((x,p)=>x*1e6+G.racks[p].length*1e3+G.val.reduce((s,v,i)=>s+(G.own[i]===p?v:0),0)),m=Math.max(...k);return k.flatMap((x,p)=>x===m?[p]:[])}
+function champs(G){const t=score(G).tot,k=t.map((x,p)=>(G.quit&&G.quit.includes(p)?-1e9:0)+x*1e6+G.racks[p].length*1e3+G.val.reduce((s,v,i)=>s+(G.own[i]===p?v:0),0)),m=Math.max(...k);return k.flatMap((x,p)=>x===m?[p]:[])}
 function need(G,p,s){
   const c=[0,0,0,0];let e=0;for(const i of CELLS[ROW[s]]){const o=G.own[i];if(o===-2)e++;else if(o>=0)c[o]++}
   let o=0;for(let q=0;q<G.n;q++)if(q!==p&&c[q]>o)o=c[q];

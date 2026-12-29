@@ -62,7 +62,7 @@ header button,.b{min-height:44px;border:0;border-radius:10px;background:var(--de
 #sub{display:grid;gap:6px;margin-top:8px}#sub button{min-height:44px;border:0;border-radius:10px;background:var(--board);color:var(--dark);font-weight:900}
 #end button{width:100%;height:46px;border:0;border-radius:10px;background:var(--bg);color:var(--ink);font-weight:900;margin-top:8px}#end #again{background:var(--dark)}
 #hero,.hero{display:block;width:100%;max-height:250px}
-#hd{position:relative}
+.ft{display:flex;align-items:center;justify-content:space-between;gap:10px}#gu{flex:none;min-height:44px;border:2px solid #ffffff55;background:none;border-radius:10px;padding:0 14px}#rn{margin:10px 0 0;font-weight:900}#end button:disabled{opacity:.6}
 .pop{position:fixed;z-index:20;right:max(8px,calc(50vw - 492px));top:62px;width:min(374px,calc(100vw - 16px));background:var(--board);color:var(--dark);border-radius:16px;padding:12px;box-shadow:0 12px 40px #0009}
 .pop button{min-height:44px;border:0;border-radius:10px;background:#fff6ea;color:var(--dark);font-weight:900}
 #et{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}#et button{font-size:13px;padding:6px 2px}#et i,#th i,.bub i{font-style:normal;display:block;font-size:28px;line-height:1.2}
@@ -94,7 +94,7 @@ header button,.b{min-height:44px;border:0;border-radius:10px;background:var(--de
 <section id="game" hidden><div class="w"><div id="ps"></div></div>
 <main class="w"><svg id="bd" viewBox="0 0 400 400" role="group" aria-label="棋盤"></svg>
 <section><p id="msg" aria-live="polite"></p><div id="end" hidden></div><div id="bt"></div><div id="sub" hidden></div><div id="rk"></div><button id="ok" disabled>出牌</button>
-<label class="as"><input type="checkbox" id="as">記牌輔助：顯示對手剩牌</label></section></main></section>
+<div class="ft"><label class="as"><input type="checkbox" id="as">記牌輔助：顯示對手剩牌</label><button id="gu">投降</button></div></section></main></section>
 <div class="w"><details id="rules"><summary>規則</summary>
 <ul><li>共 16 回合，每回合爭奪插旗的那一格。所有人暗選一枚籌碼，同時亮出，數字最大的放上棋盤。</li>
 <li>輸掉的籌碼也會用掉，不能再出。只有 0 會回到手上。</li>
@@ -110,7 +110,8 @@ header button,.b{min-height:44px;border:0;border-radius:10px;background:var(--de
 <p><b>這版自行補上的判定</b></p>
 <ul><li>加賽也適用 ★ 和以小勝大。加賽全出 0 時放中立籌碼。</li>
 <li>電腦選牌時看不到任何人的選擇。</li>
+<li>投降後不再出牌，也不能獲勝；只剩一人沒投降時，那人直接獲勝。</li>
 <li>第一回合就全出 0 時，隨機一人選下一格。</li>
 <li>相連加分採「最大相連群」計算。</li></ul></details></div>
-<script src="mqtt.min.js"></script><script src="net.js"></script><script src="brain.js"></script><script src="engine.js"></script><script src="social.js?v=3"></script><script src="game.js?v=4"></script>
+<script src="mqtt.min.js"></script><script src="net.js"></script><script src="brain.js"></script><script src="engine.js?v=6"></script><script src="social.js?v=6"></script><script src="game.js?v=6"></script>
 </body></html>
