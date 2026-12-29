@@ -68,5 +68,15 @@ return{
     if(opp===11){const B=lst(n[1-p]);const x=deepen(d=>{const M=p?B.map(i=>A.map(j=>out(g,n[0],n[1],s,i,j,d))):A.map(i=>B.map(j=>out(g,n[0],n[1],s,i,j,d)));return lean(M,p)},ms);return A[pick(x)]}
     return deepen(d=>{const v=A.map(c=>p?-out(g,n[0],n[1],s,opp,c,d):out(g,n[0],n[1],s,c,opp,d));return A[v.indexOf(Math.max(...v))]},ms)},
   spot(G,p,ms){const g=conv(G);return deepen(d=>best(g,d,d?6:3).s,ms)},
+  // Analysis from player 0's side. mode: pick | star | place. known: what each player showed (11 = star). Values are win rates in percent.
+  look(G,mode,known,ms){const g=conv(G),s=G.target,e=PC[0xFFFF&~(g.m[0]|g.m[1]|g.neu)],W=v=>Math.max(0,Math.min(100,50*(v/.92+1)));
+    const game=(M,a,b)=>{const z=solve(M,400);return{v:W(z.v),sides:[a.map((c,i)=>({c,f:z.x[i],v:W(b.reduce((t,_,j)=>t+z.y[j]*M[i][j],0))})),b.map((c,j)=>({c,f:z.y[j],v:100-W(a.reduce((t,_,i)=>t+z.x[i]*M[i][j],0))}))]}};
+    if(mode==='place'){const q=g.ch?1:0,E=[];for(let i=0;i<16;i++)if(G.own[i]===-2)E.push(i);
+      const r=deepen(d=>E.map(i=>[i,d?valU(g,i,Math.min(d-1,e)):ev(g,i)]),ms).map(([c,v])=>({c,v:q?100-W(v):W(v)})).sort((x,y)=>y.v-x.v);return{v:q?100-r[0].v:r[0].v,spots:r,by:q}}
+    if(mode==='star'){const n=g.r.map(r=>r&2047),k=[known[0]===11,known[1]===11];
+      if(k[0]&&k[1]){const A=lst(n[0]),B=lst(n[1]);return game(deepen(d=>A.map(i=>B.map(j=>out(g,n[0],n[1],s,i,j,Math.min(d,e)))),ms),A,B)}
+      const q=k[0]?0:1,A=lst(n[q]),r=deepen(d=>A.map(c=>q?out(g,n[0],n[1],s,known[0],c,Math.min(d,e)):out(g,n[0],n[1],s,c,known[1],Math.min(d,e))),ms).map((v,i)=>({c:A[i],f:0,v:q?100-W(v):W(v)}));
+      const m=r.reduce((x,y)=>y.v>x.v?y:x);m.f=1;const o={v:q?100-m.v:m.v,sides:[null,null]};o.sides[q]=r;return o}
+    const t=deepen(d=>mat(g,s,Math.min(d,e)),ms);return game(t.M,t.a,t.b)},
   _:{tune(l,t){LEAN=l;TEMP=t},conv,ev,valU,best,term,get depth(){return depth}}}
 })();

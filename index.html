@@ -62,6 +62,9 @@ header button,.b{min-height:44px;border:0;border-radius:10px;background:var(--de
 #sub{display:grid;gap:6px;margin-top:8px}#sub button{min-height:44px;border:0;border-radius:10px;background:var(--board);color:var(--dark);font-weight:900}
 #end button{width:100%;height:46px;border:0;border-radius:10px;background:var(--bg);color:var(--ink);font-weight:900;margin-top:8px}#end #again{background:var(--dark)}
 #hero,.hero{display:block;width:100%;max-height:250px}
+#wb{display:flex;height:26px;margin-top:6px;border-radius:8px;overflow:hidden;gap:2px}#wb i{flex-basis:0;font-style:normal;font-weight:900;font-size:14px;line-height:26px;text-align:center;color:#fff;overflow:hidden;transition:flex-grow .4s}
+#tip{background:var(--board);color:var(--dark);border-radius:12px;padding:8px 12px;margin-top:8px;font-size:15px}#tip ul,#rv ol{list-style:none;margin:4px 0 0;padding:0}#tip li{display:grid;grid-template-columns:38px minmax(0,1fr) 44px 82px;gap:8px;align-items:center;padding:2px 0}#tip em{height:10px;border-radius:5px;background:#23211f22;overflow:hidden}#tip u{display:block;height:100%;background:var(--dark)}#tip strong{text-align:right}#tip small{font-size:14px;text-align:right}#tip p{margin:6px 0 0;font-weight:900}#tip .c{height:28px;min-width:28px}
+#rv h3{font-size:17px;margin:12px 0 4px}#rv svg{display:block;width:100%}#rv svg text{font-size:11px;fill:var(--dark)}#rv p{margin:8px 0;font-size:15px}#rv li{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:2px 8px;align-items:center;padding:6px 0;border-top:1px solid #23211f22;font-size:15px}#rv li i{font-style:normal;color:#fff;font-weight:900;border-radius:8px;padding:1px 9px;font-size:14px}#rv li small{grid-column:2/-1;font-size:14px}
 .ft{display:flex;align-items:center;justify-content:space-between;gap:10px}#gu{flex:none;min-height:44px;border:2px solid #ffffff55;background:none;border-radius:10px;padding:0 14px}#rn{margin:10px 0 0;font-weight:900}#end button:disabled{opacity:.6}
 .pop{position:fixed;z-index:20;right:max(8px,calc(50vw - 492px));top:62px;width:min(374px,calc(100vw - 16px));background:var(--board);color:var(--dark);border-radius:16px;padding:12px;box-shadow:0 12px 40px #0009}
 .pop button{min-height:44px;border:0;border-radius:10px;background:#fff6ea;color:var(--dark);font-weight:900}
@@ -90,11 +93,11 @@ header button,.b{min-height:44px;border:0;border-radius:10px;background:var(--de
 <section id="wait" class="w" hidden><div class="card"><h2>找房間</h2><p id="wmsg" aria-live="polite">連線中…</p></div></section>
 <section id="lobby" class="w" hidden><div class="card"><h2>房間</h2><p id="lmsg" aria-live="polite"></p>
 <div id="inv" class="card" style="margin:0"><label>邀請連結<input id="url" readonly></label><div class="row"><button id="copy" class="b">複製連結</button><button id="share" class="b">分享</button></div></div>
-<ul id="ls"></ul><div id="hc" class="card" style="margin:0"><div class="row"><label>加入電腦<select id="n"><option value="0">不要</option><option value="1">1 位</option><option value="2">2 位</option><option value="3">3 位</option></select></label><label>出牌限時<select id="li"><option value="0">不限</option><option value="20">20 秒</option><option value="40">40 秒</option><option value="90">90 秒</option></select></label><label id="lw">電腦強度<select id="l"><option value="0">輕鬆</option><option value="1" selected>認真</option><option value="2">最強（限 2 人）</option></select></label></div><button id="go" class="big">開始</button><p>你是房主，遊戲中請讓這個頁面開著。限時到了還沒出牌，會由電腦代出。</p></div></div></section>
-<section id="game" hidden><div class="w"><div id="ps"></div></div>
+<ul id="ls"></ul><div id="hc" class="card" style="margin:0"><div class="row"><label>加入電腦<select id="n"><option value="0">不要</option><option value="1">1 位</option><option value="2">2 位</option><option value="3">3 位</option></select></label><label>出牌限時<select id="li"><option value="0">不限</option><option value="20">20 秒</option><option value="40">40 秒</option><option value="90">90 秒</option></select></label><label>即時分析<select id="la"><option value="0">不能用</option><option value="1">大家都能用</option></select></label><label id="lw">電腦強度<select id="l"><option value="0">輕鬆</option><option value="1" selected>認真</option><option value="2">最強（限 2 人）</option></select></label></div><button id="go" class="big">開始</button><p>你是房主，遊戲中請讓這個頁面開著。限時到了還沒出牌，會由電腦代出。</p></div></div></section>
+<section id="game" hidden><div class="w"><div id="ps"></div><div id="wb" role="img" hidden></div></div>
 <main class="w"><svg id="bd" viewBox="0 0 400 400" role="group" aria-label="棋盤"></svg>
-<section><p id="msg" aria-live="polite"></p><div id="end" hidden></div><div id="bt"></div><div id="sub" hidden></div><div id="rk"></div><button id="ok" disabled>出牌</button>
-<div class="ft"><label class="as"><input type="checkbox" id="as">記牌輔助：顯示對手剩牌</label><button id="gu">投降</button></div></section></main></section>
+<section><p id="msg" aria-live="polite"></p><div id="end" hidden></div><div id="bt"></div><div id="sub" hidden></div><div id="rk"></div><button id="ok" disabled>出牌</button><div id="tip" hidden></div>
+<label class="as" id="anl" hidden><input type="checkbox" id="an">即時分析：勝率和最強電腦的建議</label><div class="ft"><label class="as"><input type="checkbox" id="as">記牌輔助：顯示對手剩牌</label><button id="gu">投降</button></div></section></main></section>
 <div class="w"><details id="rules"><summary>規則</summary>
 <ul><li>共 16 回合，每回合爭奪插旗的那一格。所有人暗選一枚籌碼，同時亮出，數字最大的放上棋盤。</li>
 <li>輸掉的籌碼也會用掉，不能再出。只有 0 會回到手上。</li>
@@ -113,5 +116,5 @@ header button,.b{min-height:44px;border:0;border-radius:10px;background:var(--de
 <li>投降的人之後每回合固定出 0，也不能獲勝；只剩一人沒投降時，那人直接獲勝。</li>
 <li>第一回合就全出 0 時，隨機一人選下一格。</li>
 <li>相連加分採「最大相連群」計算。</li></ul></details></div>
-<script src="mqtt.min.js"></script><script src="net.js"></script><script src="brain.js"></script><script src="engine.js?v=6"></script><script src="social.js?v=6"></script><script src="game.js?v=7"></script>
+<script src="mqtt.min.js"></script><script src="net.js"></script><script src="brain.js?v=8"></script><script src="engine.js?v=8"></script><script src="social.js?v=6"></script><script src="coach.js?v=8"></script><script src="game.js?v=8"></script>
 </body></html>

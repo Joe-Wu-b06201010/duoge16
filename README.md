@@ -4,6 +4,7 @@
 
 - `index.html`、`game.js`：畫面、房間與連線
 - `social.js`：聊天、表情、音效
+- `coach.js`、`worker.js`：即時勝率、建議與復盤
 - `engine.js`：規則、計分與一般電腦
 - `brain.js`、`net.js`：最強電腦（自我對弈訓練）
 - `mqtt.min.js`：[MQTT.js](https://github.com/mqttjs/MQTT.js)，MIT 授權
