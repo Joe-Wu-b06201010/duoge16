@@ -31,12 +31,14 @@ const push=()=>{if(role==='host'&&net){st.v=Date.now();st.chat=Social.log();net.
 const save=()=>{if(role==='solo')LS.set('dg-solo',{phase:st.phase,wins:st.wins,G:st.G,seats:st.seats,lv:st.lv});if(role==='host')LS.set('dg-host',{code:H.code,players:H.players,phase:st.phase,G:st.G,seats:st.seats,lv:st.lv,bots:st.bots,lim:st.lim,wins:st.wins})};
 const top=()=>st.lv===2&&st.G.n===2;
 // None of these receive a hidden pick: G holds only the board and the remaining chips.
-const bidOf=(p,act)=>top()?Brain.bid(st.G,p,MS):aiBid(st.G,p,act,Math.min(st.lv,1));
-const starOf=(p,act,v)=>top()?Brain.star(st.G,p,v[1-p],MS):aiStar(st.G,p,act,v,Math.min(st.lv,1));
-const spotOf=p=>top()?Brain.spot(st.G,p,MS):aiSpot(st.G,p,Math.min(st.lv,1));
+// Computer seats plan on the basis that anyone who surrendered has only a 0 left.
+const view=()=>st.G.quit&&st.G.quit.length?{...st.G,racks:st.G.racks.map((r,p)=>gaveUp(p)?[0]:r)}:st.G;
+const bidOf=(p,act)=>top()?Brain.bid(view(),p,MS):aiBid(view(),p,act,Math.min(st.lv,1));
+const starOf=(p,act,v)=>top()?Brain.star(view(),p,v[1-p],MS):aiStar(view(),p,act,v,Math.min(st.lv,1));
+const spotOf=p=>top()?Brain.spot(view(),p,MS):aiSpot(view(),p,Math.min(st.lv,1));
 const gaveUp=p=>!!(st&&st.G&&st.G.quit&&st.G.quit.includes(p));
-// Someone who has surrendered owes nothing more than a 0 for a bid already in progress.
-const fold=p=>{if(H.submit&&st.ask&&st.ask.need.includes(p)&&!st.ask.done.includes(p))H.submit(p,st.ask.id,st.ask.mode==='place'?spotOf(p):0)};
+// Someone who has surrendered stays in the round and always plays 0; if the flag is still theirs to place, it goes to a random space.
+const fold=p=>{if(H.submit&&st.ask&&st.ask.need.includes(p)&&!st.ask.done.includes(p))H.submit(p,st.ask.id,st.ask.mode==='place'?empties()[rnd(empties().length)]:0)};
 function surrender(p){const G=st.G;if(st.phase!=='play'||p<0||gaveUp(p))return;(G.quit=G.quit||[]).push(p);
   const left=st.seats.filter((_,q)=>!gaveUp(q));if(left.length<2||left.every(s=>s.bot)){H.tok++;H.submit=H.bot=null;st.ask=null;finish()}else{fold(p);save();push()}}
 const empties=()=>st.G.own.flatMap((o,i)=>o===-2?[i]:[]);
@@ -51,7 +53,7 @@ function collect(mode,seats,bot,extra){
     push();
     (async()=>{const id=st.ask.id;for(const p of seats)if(st.seats[p].bot||gaveUp(p)){await pause(mode==='place'?500:30);if(!st||!st.ask||st.ask.id!==id)return;if(gaveUp(p))fold(p);else H.bot(p)}})()})}
 async function battle(t){
-  const G=st.G;let act=G.racks.map((_,p)=>p).filter(p=>!gaveUp(p));const steps=[];
+  const G=st.G;let act=G.racks.map((_,p)=>p);const steps=[];
   for(;;){
     // Computer seats lock in without ever being passed anyone else's pick.
     const v=await collect('pick',act,p=>bidOf(p,act),{tie:steps.length>0});if(t!==H.tok)return;
