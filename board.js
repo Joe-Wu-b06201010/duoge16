@@ -46,13 +46,15 @@ function draw(){
   $('lbl').innerHTML=P.length?P.map((p,i)=>`<li class="${p.b?'bot':p.n.toLowerCase()===me?'me':''}"><b>${i+1}</b><span>${esc(p.n)}${p.run>=3&&!p.b?`<i>${p.run} 連勝</i>`:''}<small>${p.b?'電腦，':''}${p.g?`${p.g} 場 ${p.w} 勝，勝率 ${Math.round(100*p.w/p.g)}%${p.b?'':`，平均 ${(p.sc/p.g).toFixed(1)} 分`}${p.g<3&&!p.b?'，場次還少':''}`:'還沒人挑戰'}</small></span><strong>${show(p,sort)}</strong></li>`).join(''):`<li class="no">${synced?'還沒有紀錄。開房間跟朋友打完一局就會出現。':'讀取中…'}</li>`;
   $('lbr').innerHTML=l.slice(-8).reverse().map(r=>{const d=new Date(r[1]),z=x=>String(x).padStart(2,'0');return`<li><small>${d.getMonth()+1}/${d.getDate()} ${z(d.getHours())}:${z(d.getMinutes())}</small>${[...r[2]].sort((a,b)=>a[1]-b[1]).map(p=>`${p[1]===1?'<b>':''}${esc(foe(p[0])?foe(p[0]).e+foe(p[0]).n:p[0])} ${p[2]}${p[1]===1?'</b>':''}`).join('、')}</li>`}).join('')||'<li>沒有</li>'}
 const who=()=>{try{return String(JSON.parse(localStorage.getItem('dg-name'))||'').replace(/^[#\s]+/,'').replace(/\s+/g,' ').trim().slice(0,8).toLowerCase()}catch(e){return''}};
-function bots(){const me=who(),p=me&&table(list('month')).P.find(p=>p.n.toLowerCase()===me),x=p?p.pts:BASE;
-  $('bots').innerHTML=Bots.map((B,i)=>{const e=1/(1+10**((B.elo-x)/400));return`<li><i>${B.e}</i><span>${B.n} <b>${B.elo}</b><small>${B.t}</small></span><button data-b="${i}" aria-label="挑戰${B.n}">挑戰<small>+${Math.round(KB*(1-e))}／−${Math.round(KB*e)}</small></button></li>`}).join('');$('mine').textContent=p?`你本月 ${Math.round(x)} 分`:'從 1000 分開始'}
+// The strongest computer this name may challenge: one past the best it has ever beaten, in any month and on any device.
+function level(me){let k=0;if(me)for(const r of recs.values()){const h=r[2].find(p=>p[0].toLowerCase()===me),c=r[2].find(p=>foe(p[0]));if(h&&c&&h[1]<c[1])k=Math.max(k,+c[0][1]+1)}return Math.min(k,Bots.length-1)}
+function bots(){const me=who(),top=level(me),p=me&&table(list('month')).P.find(p=>p.n.toLowerCase()===me),x=p?p.pts:BASE;
+  $('bots').innerHTML=Bots.map((B,i)=>{const e=1/(1+10**((B.elo-x)/400));if(i>top)return`<li class="lock"><i>${B.e}</i><span>${B.n} <b>${B.elo}</b><small>${B.t}</small></span><button disabled aria-label="${B.n}未解鎖">未解鎖<small>先贏${Bots[i-1].n}</small></button></li>`;return`<li><i>${B.e}</i><span>${B.n} <b>${B.elo}</b><small>${B.t}</small></span><button data-b="${i}" aria-label="挑戰${B.n}">挑戰<small>+${Math.round(KB*(1-e))}／−${Math.round(KB*e)}</small></button></li>`}).join('');$('mine').textContent=p?`你本月 ${Math.round(x)} 分`:'從 1000 分開始'}
 function open(){$('lb').hidden=false;wake();draw();$('lbx').focus()}
 $('lbo').onclick=open;$('lbx').onclick=()=>{$('lb').hidden=true};addEventListener('keydown',e=>{if(e.key==='Escape')$('lb').hidden=true});
 $('lbs').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t)tab=b.dataset.t;if(b.dataset.s)sort=b.dataset.s;draw()};
 draw();wake();
-return{open,wake,redraw:draw,
+return{open,wake,redraw:draw,level:()=>level(who()),
   // Store a finished game and return each player's rating change this month, by name.
   add(id,rows){const r=[id,Date.now(),rows];if(!good(r)||recs.has(id))return null;recs.set(id,r);keep();wake();soon(day(r[1]),300);draw();const a=table(of(month(r[1]))).at[id];return a?a.map(([k,d])=>[k,Math.round(d)]):null}}
 })();
