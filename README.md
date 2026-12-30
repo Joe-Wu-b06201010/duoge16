@@ -4,6 +4,7 @@
 
 - `index.html`、`game.js`：畫面、房間與連線
 - `table.js`：場上的牌與開牌動畫
+- `bots.js`：排位電腦與它們的積分
 - `board.js`：共用排行榜（積分由每局紀錄算出）
 - `social.js`：聊天、表情、音效
 - `coach.js`、`worker.js`：即時勝率、建議與復盤
