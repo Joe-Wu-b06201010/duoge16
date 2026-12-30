@@ -23,14 +23,24 @@ h1{font-size:24px;font-weight:900;line-height:1.05;margin:0;flex:1}
 .p b{font-size:20px;font-weight:900;display:block}
 .p small{font-size:13px;display:block;overflow-wrap:anywhere}
 main{display:grid;grid-template-columns:minmax(0,1fr)}
-#bd{display:block;width:100%;max-width:520px;margin:auto}
+#bd{display:block;width:100%;max-width:520px;margin:auto}@media(max-width:799px){#bd{max-height:42svh}}
 #bd text{font-family:inherit;font-weight:900;text-anchor:middle;dominant-baseline:central}
 .go{cursor:pointer}.go circle.s{stroke:var(--p0);stroke-width:3;stroke-dasharray:5 4}
 .go:hover circle.s,.go:focus-visible circle.s{fill:var(--hot)}
 @media(min-width:800px){main{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:28px;align-items:center}}
 
 #msg{font-weight:900;font-size:17px;margin:0 0 6px;min-height:26px}
-#bt{background:var(--deep);border-radius:12px;padding:8px 12px;font-size:14px;min-height:58px}
+#bt{background:var(--deep);border-radius:12px;padding:10px 12px 6px;font-size:14px}
+.cards{display:flex;justify-content:center;gap:clamp(12px,5vw,34px);min-height:88px}.ln{margin:4px 0 0;height:21px;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cd{width:62px;text-align:center;font-size:13px;transition:opacity .25s,transform .25s}.cd>span{display:block;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.slot{width:48px;height:64px;margin:auto;border-radius:9px;box-shadow:inset 0 0 0 2px #ffffff3d;perspective:420px}
+.flip{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .36s cubic-bezier(.3,.9,.4,1.15),opacity .15s}
+.bk,.fr{position:absolute;inset:0;border-radius:9px;backface-visibility:hidden;-webkit-backface-visibility:hidden;display:grid;place-items:center;border:3px solid #fff6ea;background:var(--pc)}
+.bk i{width:22px;height:22px;transform:rotate(45deg);border:3px solid #fff6ea;border-radius:3px}.bk small{position:absolute;right:3px;bottom:1px;font-size:13px;font-weight:900;color:#fff}
+.fr{transform:rotateY(180deg);background:#fff6ea;border-color:var(--pc);color:var(--pc)}.fr b{font-size:29px;font-weight:900;line-height:1}.fr em{position:absolute;left:4px;top:0;font-style:normal;font-size:14px}
+.cd[data-s=empty] .flip{opacity:0;transform:translateY(-26px)}.cd[data-s=front] .flip{transform:rotateY(180deg)}.cd.dim{opacity:.5}
+.cd.win{transform:translateY(-3px) scale(1.09)}.cd.win .slot{animation:glow 1s ease-in-out infinite alternate}.cd.win>span{color:var(--hot);font-weight:900}
+@keyframes glow{from{box-shadow:0 0 0 3px var(--hot),0 0 8px 2px #ffe14d88}to{box-shadow:0 0 0 4px var(--hot),0 0 26px 9px #ffe14dcc}}
 .st{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}.st+.st{margin-top:6px}
 .c{display:inline-grid;place-items:center;min-width:34px;height:34px;padding:0 7px;border-radius:17px;font-weight:900;color:#fff;font-size:16px}
 .c.win{box-shadow:0 0 0 3px var(--hot)}
@@ -96,7 +106,7 @@ header button,.b{min-height:44px;border:0;border-radius:10px;background:var(--de
 <ul id="ls"></ul><div id="hc" class="card" style="margin:0"><div class="row"><label>加入電腦<select id="n"><option value="0">不要</option><option value="1">1 位</option><option value="2">2 位</option><option value="3">3 位</option></select></label><label>出牌限時<select id="li"><option value="0">不限</option><option value="20">20 秒</option><option value="40">40 秒</option><option value="90">90 秒</option></select></label><label>即時分析<select id="la"><option value="0">不能用</option><option value="1">大家都能用</option></select></label><label id="lw">電腦強度<select id="l"><option value="0">輕鬆</option><option value="1" selected>認真</option><option value="2">最強（限 2 人）</option></select></label></div><button id="go" class="big">開始</button><p>你是房主，遊戲中請讓這個頁面開著。限時到了還沒出牌，會由電腦代出。</p></div></div></section>
 <section id="game" hidden><div class="w"><div id="ps"></div><div id="wb" role="img" hidden></div></div>
 <main class="w"><svg id="bd" viewBox="0 0 400 400" role="group" aria-label="棋盤"></svg>
-<section><p id="msg" aria-live="polite"></p><div id="end" hidden></div><div id="bt"></div><div id="sub" hidden></div><div id="rk"></div><button id="ok" disabled>出牌</button><div id="tip" hidden></div>
+<section><p id="msg" aria-live="polite"></p><div id="end" hidden></div><div id="bt" aria-live="polite"></div><div id="sub" hidden></div><div id="rk"></div><button id="ok" disabled>出牌</button><div id="tip" hidden></div>
 <label class="as" id="anl" hidden><input type="checkbox" id="an">即時分析：勝率和最強電腦的建議</label><div class="ft"><label class="as"><input type="checkbox" id="as">記牌輔助：顯示對手剩牌</label><button id="gu">投降</button></div></section></main></section>
 <div class="w"><details id="rules"><summary>規則</summary>
 <ul><li>共 16 回合，每回合爭奪插旗的那一格。所有人暗選一枚籌碼，同時亮出，數字最大的放上棋盤。</li>
@@ -116,5 +126,5 @@ header button,.b{min-height:44px;border:0;border-radius:10px;background:var(--de
 <li>投降的人之後每回合固定出 0，也不能獲勝；只剩一人沒投降時，那人直接獲勝。</li>
 <li>第一回合就全出 0 時，隨機一人選下一格。</li>
 <li>相連加分採「最大相連群」計算。</li></ul></details></div>
-<script src="mqtt.min.js"></script><script src="net.js"></script><script src="brain.js?v=8"></script><script src="engine.js?v=8"></script><script src="social.js?v=6"></script><script src="coach.js?v=8"></script><script src="game.js?v=8"></script>
+<script src="mqtt.min.js"></script><script src="net.js"></script><script src="brain.js?v=8"></script><script src="engine.js?v=8"></script><script src="social.js?v=9"></script><script src="coach.js?v=8"></script><script src="table.js?v=9"></script><script src="game.js?v=9"></script>
 </body></html>

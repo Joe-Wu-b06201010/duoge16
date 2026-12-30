@@ -47,13 +47,14 @@ return{
     $('cf').onsubmit=e=>{e.preventDefault();const v=text($('ci').value);if(v&&send({k:'say',x:v}))$('ci').value=''};
     const m=()=>{$('mu').textContent=mute?'音效：關':'音效：開';$('mu').setAttribute('aria-pressed',!mute)};m();$('mu').onclick=()=>{mute=!mute;try{localStorage.setItem('dg-mute',mute?'1':'0')}catch(e){}m();if(!mute)SND.turn()};
     document.addEventListener('keydown',e=>{if(e.key==='Escape'){toggle(false);tray(false)}});document.addEventListener('visibilitychange',()=>{if(!document.hidden&&X.live())awake(true)})},
+  flip(k){tone(300+k*70,0,.07,'triangle',.1);tone(160,0,.05,'square',.03)},glow(e){if(e.k==='win')[660,880].forEach((f,i)=>tone(f,i*.09,.16,'triangle',.09))},
   hear,history(h){if(Array.isArray(h))for(const m of h)hear(m,true)},
   log:()=>list.filter(m=>m.k==='say').slice(-30).map(m=>({...m,x:text(m.x).slice(0,80)})),
   // Called after every draw with what is on screen now.
   watch(v){const on=v.view==='game'||v.view==='lobby';$('eb').hidden=v.view!=='game';$('cb').hidden=!on||v.solo;if(v.view!=='game')tray(false);if(!on&&open)toggle(false);awake(on&&!v.solo);
     if(v.ask!==lastAsk){lastAsk=v.ask;if(v.ask){SND.turn();if(navigator.vibrate&&!mute)try{navigator.vibrate(60)}catch(e){}}}
     document.title=v.ask?'換你了｜奪格十六':'奪格十六';
-    if(v.key!==lastKey){const f=!lastKey||!v.key;lastKey=v.key;if(!f&&v.key){if(v.over){if(v.won){banner('你贏了！');SND.wow();rain()}else SND.lose()}else if(v.last&&v.last.gk){banner('以小勝大！');SND.wow()}else if(v.last&&v.last.k==='tie')banner('平手，加賽！')}}},
+    if(!v.hold&&v.key!==lastKey){const f=!lastKey||!v.key;lastKey=v.key;if(!f&&v.key){if(v.over){if(v.won){banner('你贏了！');SND.wow();rain()}else SND.lose()}else if(v.last&&v.last.gk){banner('以小勝大！');SND.wow()}else if(v.last&&v.last.k==='tie')banner('平手，加賽！')}}},
   reset(){list=[];seen=new Set();rate={};unread=0;lastKey='';lastAsk='';$('cl').innerHTML='';$('ce').hidden=false;badge();toggle(false);tray(false);$('fx').innerHTML=''},
   bot:(p,name,x)=>({t:'chat',id:id(),cid:'bot',seat:p,name,k:'emo',x})}
 })();

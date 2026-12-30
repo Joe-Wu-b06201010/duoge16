@@ -52,37 +52,39 @@ function collect(mode,seats,bot,extra){
     H.bot=seat=>{if(st.ask&&seats.includes(seat)&&!(seat in got))H.submit(seat,st.ask.id,bot(seat))};
     push();
     (async()=>{const id=st.ask.id;for(const p of seats)if(st.seats[p].bot||gaveUp(p)){await pause(mode==='place'?500:30);if(!st||!st.ask||st.ask.id!==id)return;if(gaveUp(p))fold(p);else H.bot(p)}})()})}
+// Put the cards on show and give every page time to turn them over before anything else changes.
+async function reveal(seats,v,final){const open=flipGroups(seats,v);st.show={id:hex(4),open};push();await pause(flipTime(open.length,final))}
 async function battle(t){
   const G=st.G;let act=G.racks.map((_,p)=>p);const steps=[];
   for(;;){
     // Computer seats lock in without ever being passed anyone else's pick.
     const v=await collect('pick',act,p=>bidOf(p,act),{tie:steps.length>0});if(t!==H.tok)return;
     const star={},stars=act.filter(p=>v[p]===S);
-    if(stars.length){for(const p of stars)spend(G,p,S);G.last=[...steps,act.map(p=>({p,c:v[p]}))];
+    if(stars.length){G.last=[...steps,act.map(p=>({p,c:v[p]}))];await reveal(act,v,false);if(t!==H.tok)return;st.show=null;for(const p of stars)spend(G,p,S);
       const r=await collect('star',stars,p=>starOf(p,act,v));if(t!==H.tok)return;
       for(const p of stars){star[p]=true;v[p]=r[p]}}
-    for(const p of act)spend(G,p,v[p]);
     const w=winners(act,v),row=act.map(p=>({p,c:v[p],star:star[p],w:w.includes(p)}));
     row.push({gk:act.some(p=>v[p]===1)&&act.some(p=>v[p]===10),k:w.length>1?'tie':w.length?'win':'zero',q:w[0]});
-    steps.push(row);G.last=steps;banter(row,w);
+    steps.push(row);G.last=steps.slice();await reveal(stars.length?stars:act,v,true);if(t!==H.tok)return;st.show=null;
+    for(const p of act)spend(G,p,v[p]);banter(row,w);
     if(w.length>1){act=w;continue}
     G.log.push({r:G.round,s:G.target,by:G.chooser,b:steps.map(x=>x.filter(e=>'c'in e).map(e=>[e.p,e.c,e.star?1:0]))});
     claim(G,w.length?w[0]:-1,w.length?v[w[0]]:0);G.round++;G.phase='place';return}}
 async function run(){
-  const t=++H.tok;H.submit=H.bot=null;st.ask=null;st.phase='play';const G=st.G;
+  const t=++H.tok;st.show=null;H.submit=H.bot=null;st.ask=null;st.phase='play';const G=st.G;
   while(G.round<=16){save();
     if(G.phase==='bid')await battle(t);
     else{const e=empties();let s=e[0];if(e.length>1)s=(await collect('place',[G.chooser],spotOf))[G.chooser];if(t!==H.tok)return;G.target=s;G.phase='bid'}
     if(t!==H.tok)return}
   finish()}
-function finish(){st.phase='end';st.ready=[];const c=champs(st.G);st.wins=st.wins||{};if(c.length===1){const n=st.seats[c[0]].name;st.wins[n]=(st.wins[n]||0)+1}save();push()}
+function finish(){st.show=null;st.phase='end';st.ready=[];const c=champs(st.G);st.wins=st.wins||{};if(c.length===1){const n=st.seats[c[0]].name;st.wins[n]=(st.wins[n]||0)+1}save();push()}
 // Computer players sometimes react to what just happened.
 function banter(row,w){const v=row[row.length-1];for(let p=0;p<st.seats.length;p++){if(!st.seats[p].bot||Math.random()>.3)continue;const e=row.find(e=>e.p===p);if(!e)continue;const won=w.length===1&&w[0]===p;const x=v.gk?(won?8:5):won&&e.c<=4?0:won&&e.c>=9?2:!won&&e.c>=8?5:!won&&e.c===0&&v.k==='win'?1:-1;if(x<0)continue;const m=Social.bot(p,st.seats[p].name,x);setTimeout(()=>{if(!st)return;Social.hear(m);if(role==='host'&&net)net.send('c',m)},500);return}}
 function deal(){st.ready=[];st.G=fresh(st.seats.length);st.G.id=hex(4);sel=null;run()}
 
 /* ---------- host: room ---------- */
 const seatsFrom=()=>{const s=H.players.slice(0,4).map(p=>({name:p.name,cid:p.cid,bot:false,on:true}));for(let k=0;k<st.bots&&s.length<4;k++)s.push({name:'電腦'+'甲乙丙'[k],bot:true,on:true});return s};
-const lobby=()=>{H.tok++;H.submit=H.bot=null;st.phase='lobby';st.G=null;st.ask=null;const now=Date.now();H.players=H.players.filter(p=>p.cid===cid||now-p.at<15000);roster();save();push()};
+const lobby=()=>{H.tok++;H.submit=H.bot=null;st.phase='lobby';st.G=null;st.ask=null;st.show=null;const now=Date.now();H.players=H.players.filter(p=>p.cid===cid||now-p.at<15000);roster();save();push()};
 function roster(){st.bots=Math.max(0,Math.min(st.bots,4-H.players.length));if(st.phase==='lobby')st.seats=seatsFrom();if(st.lv===2&&H.players.length+st.bots>2)st.lv=1}
 const players=()=>st.seats.filter(s=>s.cid&&!s.bot);
 function ready(c){if(st.phase!=='end'||!players().some(s=>s.cid===c))return;st.ready=st.ready||[];if(!st.ready.includes(c))st.ready.push(c);allReady()||push()}
@@ -135,10 +137,9 @@ function says(){
   const G=st.G,a=st.ask,mine=myAsk();
   if(st.phase==='end'){const c=champs(G),q=(G.quit||[]);if(q.length&&G.round<=16&&c.length===1)return q.map(nm).join('、')+' 投降，'+(c[0]===seat()?'你贏了！':nm(c[0])+' 獲勝');return c.length>1?c.map(nm).join('、')+' 並列獲勝':c[0]===seat()?'你贏了！':nm(c[0])+' 獲勝'}
   if(mine)return mine.mode==='pick'?(mine.tie?'平手加賽，再出一枚':`第 ${G.round} 回合，爭 ${PT[ROW[G.target]]} 分排`):mine.mode==='star'?'看過大家的數字，選一枚換上':'換你插旗，點棋盤選下一格';
-  if(!a)return'結算中…';const w=a.need.filter(p=>!a.done.includes(p)&&p!==seat()).map(nm).join('、');
+  if(st.show)return`第 ${G.round} 回合開牌`;
+  if(!a)return'下一步…';const w=a.need.filter(p=>!a.done.includes(p)&&p!==seat()).map(nm).join('、');
   return(sent||a.done.includes(seat())?'已蓋牌，':'')+(w?`等 ${w} ${a.mode==='place'?'選格':a.mode==='star'?'換 ★':'出牌'}`:'等待中…')}
-const chip=e=>`<span class="c${e.w?' win':''}" style="background:var(--p${e.p})">${esc(nm(e.p))} ${e.star?'★→':''}${face(e.c)}</span>`;
-const verdict=e=>`<span>${e.gk?'以小勝大！':''}${e.k==='tie'?'平手，加賽':e.k==='win'?esc(nm(e.q))+'拿下':'全出 0，放中立籌碼'}</span>`;
 function draw(){
   const v=!role?(location.hash.length>20?'join':'home'):role==='guest'&&!st?'wait':st.phase==='lobby'?'lobby':'game';
   for(const k of['home','join','wait','lobby','game'])$(k).hidden=k!==v;
@@ -148,7 +149,7 @@ function draw(){
   if(v==='lobby')drawLobby();if(v==='game')drawGame();
   $('anl').hidden=v!=='game'||!st.ana||st.phase!=='play';if(v==='game')Coach.update({st,seat:seat(),ask:myAsk(),sel,on:!!st.ana&&$('an').checked,name:nm});
   const a=v==='game'?myAsk():null,G=v==='game'?st.G:null,over=!!G&&st.phase==='end',last=G&&G.last?G.last[G.last.length-1]:null;
-  Social.watch({view:v,solo:role==='solo',ask:a?a.id:'',key:G?[G.log.length,G.last?G.last.length:0,over].join():'',over,won:over&&champs(G)[0]===seat()&&champs(G).length===1,last:last?last.find(e=>'k'in e):null})}
+  Social.watch({hold:!!(G&&st.show),view:v,solo:role==='solo',ask:a?a.id:'',key:G?[G.log.length,G.last?G.last.length:0,over].join():'',over,won:over&&champs(G)[0]===seat()&&champs(G).length===1,last:last?last.find(e=>'k'in e):null})}
 function drawLobby(){
   const h=role==='host',m=seat();
   $('ls').innerHTML=st.seats.map((s,p)=>`<li style="background:var(--p${p})">${esc(s.name)}${s.cid===cid?'（你）':''}${s.cid===st.host?'　房主':''}${s.bot?'':''}</li>`).join('')+(st.seats.length<4?`<li class="free">${st.seats.length<2?'等朋友加入…':'還可以再加入 '+(4-st.seats.length)+' 人'}</li>`:'');
@@ -157,7 +158,7 @@ function drawLobby(){
   if(h){$('url').value=location.href;$('n').value=st.bots;for(const o of $('n').options)o.disabled=+o.value>4-H.players.length;$('lw').hidden=!st.bots;$('l').value=st.lv;$('li').value=st.lim;$('la').value=st.ana?1:0;$('l').options[2].disabled=st.seats.length>2;$('go').disabled=st.seats.length<2;$('go').textContent=st.seats.length<2?'等朋友加入':`開始（${st.seats.length} 人${st.bots?'，含電腦 '+st.bots:''}）`}}
 function drawGame(){
   const G=st.G,me=seat(),over=st.phase==='end',sc=score(G),as=$('as').checked,mine=myAsk(),a=st.ask,placing=mine&&mine.mode==='place';
-  $('ps').innerHTML=G.racks.map((r,p)=>{const s=st.seats[p],tag=gaveUp(p)?'已投降':!s.on&&!s.bot?'離線':a&&a.need.includes(p)?(a.done.includes(p)||p===me&&sent?'已蓋牌':'選擇中'):'';return`<div class="p" style="background:var(--p${p})"><span class="nm">${esc(nm(p))}</span><b>${sc.tot[p]} 分</b><small>${as&&p!==me?'剩 '+r.map(face).join(' '):'剩 '+r.length+' 枚'}</small><small>${tag||'　'}</small></div>`}).join('');
+  $('ps').innerHTML=G.racks.map((r,p)=>{const s=st.seats[p],tag=gaveUp(p)?'已投降':!s.on&&!s.bot?'離線':'';return`<div class="p" style="background:var(--p${p})"><span class="nm">${esc(nm(p))}</span><b>${sc.tot[p]} 分</b><small>${as&&p!==me?'剩 '+r.map(face).join(' '):'剩 '+r.length+' 枚'}</small>${tag?`<small>${tag}</small>`:''}</div>`}).join('');
   let h='<path d="M186 -14L400 199.500L186 413L-28 199.500Z" fill="var(--board)"/>';
   for(let i=0;i<16;i++)for(const j of NB[i])if(j>i){const[x,y]=XY(i),[c,d]=XY(j),same=G.own[i]>=0&&G.own[i]===G.own[j];h+=`<line x1="${x}" y1="${y}" x2="${c}" y2="${d}" stroke="${same?`var(--p${G.own[i]})`:'#c9976a'}" stroke-width="${same?9:3}"/>`}
   for(let i=0;i<16;i++){const[x,y]=XY(i),o=G.own[i],go=placing&&o===-2,t=!over&&G.phase==='bid'&&i===G.target;
@@ -168,7 +169,7 @@ function drawGame(){
     h+='</g>'}
   PT.forEach((p,r)=>{const w=sc.rw[r],y=36+r*54.5;h+=`<circle cx="380" cy="${y}" r="17" fill="${w>=0?`var(--p${w})`:'var(--deep)'}"/><text x="380" y="${y}" fill="#fff" font-size="17">${p}</text>`});
   $('bd').innerHTML=h;$('msg').textContent=says()+clock();
-  $('bt').innerHTML=G.last?G.last.map(s=>`<div class="st">${s.map(e=>'k'in e?verdict(e):chip(e)).join('')}</div>`).join(''):'選一枚籌碼，按「出牌」。數字最大的人拿下插旗的格子。';
+  Table.draw({st,seat:me,name:nm,sent:!!sent,peek:my.G===G.id&&my.r===G.round?my.x:null,live:()=>!$('game').hidden&&!!st&&!!st.G});
   const pick=mine&&mine.mode!=='place';if(!pick)sel=null;
   $('rk').hidden=$('ok').hidden=me<0||over||gaveUp(me);$('gu').hidden=me<0||over||gaveUp(me)||!!(want&&want.t==='quit');$('rk').className=pick?'':'off';
   if(me>=0)$('rk').innerHTML=[0,1,2,3,4,5,6,7,8,9,10,S].map(c=>{const has=G.racks[me].includes(c),u=has&&pick&&!(mine.mode==='star'&&c===S);return`<button data-c="${c}" style="--me:var(--p${me})" class="${has?'':'x'}${sel===c?' on':''}" ${u?'':'disabled'} aria-pressed="${sel===c}" aria-label="${c===S?'星':c}${has?'':' 已用掉'}">${face(c)}</button>`}).join('');
@@ -188,7 +189,8 @@ const record=()=>{const G=st.G;return['奪格十六 棋譜',`${G.n} 人，總分
 async function copy(text,btn,box,ok){try{await navigator.clipboard.writeText(text);btn.textContent=ok}catch(e){box.hidden=false;box.value=text;box.focus();box.select();btn.textContent='請手動複製'}}
 
 /* ---------- controls ---------- */
-function answer(x){const a=myAsk();if(!a)return;sel=null;
+let my={};
+function answer(x){const a=myAsk();if(!a)return;sel=null;if(a.mode!=='place')my={G:st.G.id,r:st.G.round,x};
   if(role==='guest'){sent={t:'ans',cid,name:myName(),id:a.id,x};net.send('c',sent);draw()}
   else if(H.submit)H.submit(seat(),a.id,x)}
 $('rk').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;sel=+b.dataset.c;draw();$('rk').querySelector(`[data-c="${sel}"]`).focus({preventScroll:true})};

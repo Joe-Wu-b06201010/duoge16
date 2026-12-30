@@ -3,6 +3,7 @@
 2 到 4 人的線上暗標搶格小遊戲，純靜態網頁，用 GitHub Pages 開啟即可。
 
 - `index.html`、`game.js`：畫面、房間與連線
+- `table.js`：場上的牌與開牌動畫
 - `social.js`：聊天、表情、音效
 - `coach.js`、`worker.js`：即時勝率、建議與復盤
 - `engine.js`：規則、計分與一般電腦
