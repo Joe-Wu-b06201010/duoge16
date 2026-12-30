@@ -28,7 +28,7 @@ async function open(code,onMsg){
 
 /* ---------- host: rules, computer seats ---------- */
 const push=()=>{if(role==='host'&&net){st.v=Date.now();st.chat=Social.log();net.send('s',st)}draw()};
-const save=()=>{if(role==='solo')LS.set('dg-solo',{phase:st.phase,wins:st.wins,G:st.G,seats:st.seats,lv:st.lv});if(role==='host')LS.set('dg-host',{code:H.code,players:H.players,phase:st.phase,G:st.G,seats:st.seats,lv:st.lv,bots:st.bots,ana:st.ana,lim:st.lim,wins:st.wins})};
+const save=()=>{if(role==='solo')LS.set('dg-solo',{phase:st.phase,wins:st.wins,G:st.G,seats:st.seats,lv:st.lv});if(role==='host')LS.set('dg-host',{code:H.code,players:H.players,phase:st.phase,G:st.G,seats:st.seats,lv:st.lv,bots:st.bots,ana:st.ana,rank:st.rank,lim:st.lim,wins:st.wins})};
 const top=()=>st.lv===2&&st.G.n===2;
 // None of these receive a hidden pick: G holds only the board and the remaining chips.
 // Computer seats plan on the basis that anyone who surrendered has only a 0 left.
@@ -77,10 +77,13 @@ async function run(){
     else{const e=empties();let s=e[0];if(e.length>1)s=(await collect('place',[G.chooser],spotOf))[G.chooser];if(t!==H.tok)return;G.target=s;G.phase='bid'}
     if(t!==H.tok)return}
   finish()}
-function finish(){st.show=null;st.phase='end';st.ready=[];const c=champs(st.G);st.wins=st.wins||{};if(c.length===1){const n=st.seats[c[0]].name;st.wins[n]=(st.wins[n]||0)+1}save();push()}
+// Places among the people in the room, computers left out. Nobody is 1 when a computer won.
+function rows(G){const val=G.racks.map((r,p)=>(gaveUp(p)?-1e9:0)+score(G).tot[p]*1e6+r.length*1e3+G.val.reduce((s,v,i)=>s+(G.own[i]===p?v:0),0)),top=Math.max(...val),tot=score(G).tot;
+  return st.seats.flatMap((s,p)=>s.cid?[[s.name,1+val.filter((v,q)=>v>val[p]).length,tot[p]]]:[])}
+function finish(){st.delta=st.G.rk&&role==='host'?Board.add(st.G.id,rows(st.G)):null;st.show=null;st.phase='end';st.ready=[];const c=champs(st.G);st.wins=st.wins||{};if(c.length===1){const n=st.seats[c[0]].name;st.wins[n]=(st.wins[n]||0)+1}save();push()}
 // Computer players sometimes react to what just happened.
 function banter(row,w){const v=row[row.length-1];for(let p=0;p<st.seats.length;p++){if(!st.seats[p].bot||Math.random()>.3)continue;const e=row.find(e=>e.p===p);if(!e)continue;const won=w.length===1&&w[0]===p;const x=v.gk?(won?8:5):won&&e.c<=4?0:won&&e.c>=9?2:!won&&e.c>=8?5:!won&&e.c===0&&v.k==='win'?1:-1;if(x<0)continue;const m=Social.bot(p,st.seats[p].name,x);setTimeout(()=>{if(!st)return;Social.hear(m);if(role==='host'&&net)net.send('c',m)},500);return}}
-function deal(){st.ready=[];st.G=fresh(st.seats.length);st.G.id=hex(4);sel=null;run()}
+function deal(){st.ready=[];st.delta=null;st.G=fresh(st.seats.length);st.G.id=hex(4);if(role==='host'){st.G.rk=st.rank&&!st.ana&&players().length>1?1:0;if(st.G.rk)Board.wake()}sel=null;run()}
 
 /* ---------- host: room ---------- */
 const seatsFrom=()=>{const s=H.players.slice(0,4).map(p=>({name:p.name,cid:p.cid,bot:false,on:true}));for(let k=0;k<st.bots&&s.length<4;k++)s.push({name:'電腦'+'甲乙丙'[k],bot:true,on:true});return s};
@@ -108,7 +111,7 @@ function tick(){ // notice who has gone quiet
   if(ch||now-(st.v||0)>4500)push()}
 async function host(code,old){
   role='host';H={code,tok:0,players:old?old.players.map(p=>({...p,at:Date.now()})):[{cid,name:myName(),at:Date.now()}]};
-  st={v:0,phase:'lobby',bots:old&&old.bots||0,ana:!!(old&&old.ana),lim:old&&old.lim||0,wins:old&&old.wins||{},chat:[],lv:old?old.lv:1,seats:[],ask:null,G:null,host:cid};
+  st={v:0,phase:'lobby',bots:old&&old.bots||0,ana:!!(old&&old.ana),rank:!old||old.rank!==false,delta:null,lim:old&&old.lim||0,wins:old&&old.wins||{},chat:[],lv:old?old.lv:1,seats:[],ask:null,G:null,host:cid};
   if(old&&old.G){st.G=old.G;st.seats=old.seats;st.phase=old.phase}else roster();
   history.replaceState(null,'','#'+code);draw();
   net=await open(code,hostHear);save();
@@ -155,7 +158,7 @@ function drawLobby(){
   $('ls').innerHTML=st.seats.map((s,p)=>`<li style="background:var(--p${p})">${esc(s.name)}${s.cid===cid?'（你）':''}${s.cid===st.host?'　房主':''}${s.bot?'':''}</li>`).join('')+(st.seats.length<4?`<li class="free">${st.seats.length<2?'等朋友加入…':'還可以再加入 '+(4-st.seats.length)+' 人'}</li>`:'');
   $('inv').hidden=!h;$('hc').hidden=!h;
   $('lmsg').textContent=h?(net&&net.up()?(st.seats.filter(s=>!s.bot).length<2?'把連結傳給朋友，他們點開就會出現在這裡。':'到齊就可以開始。'):'連線中…'):m<0?'位子滿了，先觀戰。':'已加入，等房主開始。';
-  if(h){$('url').value=location.href;$('n').value=st.bots;for(const o of $('n').options)o.disabled=+o.value>4-H.players.length;$('lw').hidden=!st.bots;$('l').value=st.lv;$('li').value=st.lim;$('la').value=st.ana?1:0;$('l').options[2].disabled=st.seats.length>2;$('go').disabled=st.seats.length<2;$('go').textContent=st.seats.length<2?'等朋友加入':`開始（${st.seats.length} 人${st.bots?'，含電腦 '+st.bots:''}）`}}
+  if(h){$('url').value=location.href;$('n').value=st.bots;for(const o of $('n').options)o.disabled=+o.value>4-H.players.length;$('lw').hidden=!st.bots;$('l').value=st.lv;$('li').value=st.lim;$('la').value=st.ana?1:0;$('lr').value=st.rank&&!st.ana?1:0;$('lr').disabled=st.ana;$('l').options[2].disabled=st.seats.length>2;$('go').disabled=st.seats.length<2;$('go').textContent=st.seats.length<2?'等朋友加入':`開始（${st.seats.length} 人${st.bots?'，含電腦 '+st.bots:''}）`}}
 function drawGame(){
   const G=st.G,me=seat(),over=st.phase==='end',sc=score(G),as=$('as').checked,mine=myAsk(),a=st.ask,placing=mine&&mine.mode==='place';
   $('ps').innerHTML=G.racks.map((r,p)=>{const s=st.seats[p],tag=gaveUp(p)?'已投降':!s.on&&!s.bot?'離線':'';return`<div class="p" style="background:var(--p${p})"><span class="nm">${esc(nm(p))}</span><b>${sc.tot[p]} 分</b><small>${as&&p!==me?'剩 '+r.map(face).join(' '):'剩 '+r.length+' 枚'}</small>${tag?`<small>${tag}</small>`:''}</div>`}).join('');
@@ -177,11 +180,11 @@ function drawGame(){
   const off=role==='host'?st.seats.flatMap((s,p)=>!s.on&&!s.bot?[p]:[]):[];
   $('sub').hidden=!off.length||over;$('sub').innerHTML=off.map(p=>`<button data-p="${p}">${esc(nm(p))} 離線了，先讓電腦代打</button>`).join('');
   $('end').hidden=!over;
-  if(over){const P=players(),rd=st.ready||[],mine=rd.includes(cid)||!!(want&&want.t==='ready'),off=P.filter(s=>!s.on).map(s=>s.name),wait=P.filter(s=>s.on&&!rd.includes(s.cid)&&s.cid!==cid).map(s=>s.name),ek=JSON.stringify([sc.tot,st.wins,G.id,rd,mine,off,G.quit]);
+  if(over){const P=players(),rd=st.ready||[],mine=rd.includes(cid)||!!(want&&want.t==='ready'),off=P.filter(s=>!s.on).map(s=>s.name),wait=P.filter(s=>s.on&&!rd.includes(s.cid)&&s.cid!==cid).map(s=>s.name),ek=JSON.stringify([sc.tot,st.wins,G.id,rd,mine,off,G.quit,st.delta]);
     const note=role==='solo'?'':off.length?`${off.join('、')} 離線了，${role==='host'?'可以回房間重新開始。':'等他回來，或等房主重開。'}`:mine?`你準備好了，等 ${wait.join('、')||'開始'}`:rd.length?`${P.filter(s=>rd.includes(s.cid)).map(s=>s.name).join('、')} 想再來一局`:'所有人都按「再來一局」就會開始。';
     const R=(n,a)=>`<tr><td>${n}</td>${a.map(x=>`<td>${x}</td>`).join('')}</tr>`;
     if($('end').dataset.k!==ek){$('end').dataset.k=ek;
-    $('end').innerHTML=`<table><tr><th></th>${G.racks.map((_,p)=>`<th>${esc(nm(p))}</th>`).join('')}</tr>${R('橫排',sc.rows)+R('相連',sc.grp)+R('總分',sc.tot)+(Object.keys(st.wins||{}).length?R('勝場',st.seats.map(s=>+(st.wins[s.name]||0))):'')}</table>${note?`<p id="rn">${esc(note)}</p>`:''}${me<0&&role!=='solo'?'':`<button id="again" ${mine?'disabled':''}>${mine?'已準備':'再來一局'}</button>`}${role==='host'?'<button id="tolobby">回房間（換人、改設定）</button>':''}${G.log.length?'<button id="rvb">復盤分析</button><div id="rv"></div>':''}<button id="cp">複製棋譜</button><textarea id="rec" aria-label="棋譜" readonly hidden></textarea>`;if(Coach.shown())setTimeout(Coach.draw)}}
+    $('end').innerHTML=`<table><tr><th></th>${G.racks.map((_,p)=>`<th>${esc(nm(p))}</th>`).join('')}</tr>${R('橫排',sc.rows)+R('相連',sc.grp)+R('總分',sc.tot)+(Object.keys(st.wins||{}).length?R('勝場',st.seats.map(s=>+(st.wins[s.name]||0))):'')+(Array.isArray(st.delta)?R('積分',st.seats.map(s=>{const d=s.cid&&st.delta.find(d=>d[0]===s.name.toLowerCase());return d?(d[1]>0?'+':'')+ +d[1]:''})):'')}</table>${Array.isArray(st.delta)?'<button id="tolb">看排行榜</button>':''}${note?`<p id="rn">${esc(note)}</p>`:''}${me<0&&role!=='solo'?'':`<button id="again" ${mine?'disabled':''}>${mine?'已準備':'再來一局'}</button>`}${role==='host'?'<button id="tolobby">回房間（換人、改設定）</button>':''}${G.log.length?'<button id="rvb">復盤分析</button><div id="rv"></div>':''}<button id="cp">複製棋譜</button><textarea id="rec" aria-label="棋譜" readonly hidden></textarea>`;if(Coach.shown())setTimeout(Coach.draw)}}
   else $('end').dataset.k=''}
 const record=()=>{const G=st.G;return['奪格十六 棋譜',`${G.n} 人，總分 ${score(G).tot.map((x,p)=>nm(p)+' '+x).join('、')}`,
   ...G.log.map(x=>`R${x.r} 格${x.s} 選格:${x.by<0?'-':nm(x.by)} | ${x.b.map(b=>b.map(([p,c,t])=>nm(p)+' '+(t?'★':'')+c).join('、')).join(' 加賽 ')}`),
@@ -199,7 +202,7 @@ const spot=e=>{const g=e.target.closest('.go');if(g)answer(+g.dataset.i)};
 $('bd').onclick=spot;$('bd').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();spot(e)}};
 $('as').checked=!!LS.get('dg-as');$('as').onchange=()=>{LS.set('dg-as',$('as').checked);draw()};
 $('sub').onclick=e=>{const b=e.target.closest('button');if(!b)return;const p=+b.dataset.p;st.seats[p].bot=true;if(H.bot&&st.ask&&st.ask.need.includes(p)&&!st.ask.done.includes(p))H.bot(p);else push()};
-$('end').onclick=e=>{const i=e.target.id;if(i==='again'){if(role==='solo')deal();else if(role==='host')ready(cid);else{want={t:'ready',cid,name:myName(),id:st.G.id};net.send('c',want);draw()}}if(i==='tolobby')lobby();if(i==='rvb'){e.target.hidden=true;Coach.review()}if(i==='cp')copy(record(),e.target,$('rec'),'已複製')};
+$('end').onclick=e=>{const i=e.target.id;if(i==='again'){if(role==='solo')deal();else if(role==='host')ready(cid);else{want={t:'ready',cid,name:myName(),id:st.G.id};net.send('c',want);draw()}}if(i==='tolb')Board.open();if(i==='tolobby')lobby();if(i==='rvb'){e.target.hidden=true;Coach.review()}if(i==='cp')copy(record(),e.target,$('rec'),'已複製')};
 for(const i of['name','name2']){$(i).value=clean(LS.get('dg-name'))||'';$(i).oninput=()=>{LS.set('dg-name',$(i).value)}}
 $('create').onclick=()=>{LS.del('dg-host');host(hex(16))};
 $('join1').onclick=()=>guest(location.hash.slice(1));
@@ -207,6 +210,7 @@ const solo=old=>{role='solo';H={tok:0};const n=+$('sn').value;st=old?{ana:true,w
 $('solo').onclick=()=>solo();$('resume').onclick=()=>solo(LS.get('dg-solo'));
 $('sl').onchange=()=>{if($('sl').value==='2')$('sn').value='2'};$('sn').onchange=()=>{if($('sn').value!=='2'&&$('sl').value==='2')$('sl').value='1'};
 $('n').onchange=()=>{st.bots=+$('n').value;roster();save();push()};
+$('lr').onchange=()=>{st.rank=$('lr').value==='1';save();push()};
 $('la').onchange=()=>{st.ana=$('la').value==='1';save();push()};
 $('an').checked=!!LS.get('dg-an');$('an').onchange=()=>{LS.set('dg-an',$('an').checked);draw()};
 $('li').onchange=()=>{st.lim=+$('li').value;save();push()};
